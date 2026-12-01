@@ -100,7 +100,8 @@ export type Project = {
   label: string;
   kind: ProjectKind;
   youtubeId?: string;
-  film?: string; // self-hosted full film (public/media/films) when it isn't on YouTube
+  film?: string; // full film when it isn't on YouTube: Cloudflare R2 (FILMS_BASE) or public/media/films
+  filmShape?: ClipShape; // lightbox frame for the full film; defaults to "h"
   caseSlug?: string;
   clips: Clip[];
   still?: string;
@@ -118,12 +119,20 @@ export const PROJECT_KINDS: { kind: ProjectKind; label: string }[] = [
 
 const c = (id: string, shape: ClipShape = "h"): Clip => ({ id, shape });
 
+// Full-length films too heavy for the repo live in a Cloudflare R2 bucket
+// (Portfolio/_website-full on Drew's Mac holds the web encodes). Uploading a
+// new film: encode 1080p H.264/AAC with +faststart, upload as <key>.mp4.
+// R2 bucket "arperture-films" (public r2.dev URL; swap for a custom domain if
+// arperture.io DNS ever moves to Cloudflare).
+export const FILMS_BASE = "https://pub-ccf7b424ad954defa07603d1fc0e48ac.r2.dev/_website-full";
+const r2 = (key: string) => `${FILMS_BASE}/${key}.mp4`;
+
 // Display order for the portfolio grid.
 export const PROJECTS: Project[] = [
   { key: "yield", title: "Yield Bookkeeping Services", label: "Client work · Brand campaign", blurb: "A running AI video campaign for a Brambleton, VA bookkeeping firm: brand films, seasonal spots and short-form social.",
     year: "2024–2026", kind: "client", youtubeId: "B3Xw9yi9rXU", caseSlug: "yield",
     clips: [c("yield-robills"), c("yield-ro", "v"), c("yield-zombie", "v"), c("yield-beach")] },
-  { key: "bmx", title: "BMX Screenplay Demo", label: "Client work · Proof-of-concept trailer", year: "2026", kind: "client",
+  { key: "bmx", title: "BMX Screenplay Demo", label: "Client work · Proof-of-concept trailer", year: "2026", kind: "client", film: r2("bmx"),
     clips: [c("bmx-jump"), c("bmx-gate")] },
   { key: "terrac", title: "Terra C Serum", label: "Client work · Product spot", blurb: "A brand spot for Terra C Serum. AI product storytelling for a clean skincare launch.",
     year: "2026", kind: "client", youtubeId: "_DEeKSSlOis",
@@ -145,39 +154,39 @@ export const PROJECTS: Project[] = [
   { key: "gerald", title: "Pick Up Gerald", label: "Original · Short film", blurb: "A short film directed entirely with AI video tools, built to test character, story and cinematic language.",
     year: "2024", kind: "original", youtubeId: "jwmfDa8gbXw",
     clips: [c("gerald-walk"), c("gerald-store")] },
-  { key: "lastlight", title: "The Last Light", label: "Original · Short film", year: "2026", kind: "original", clips: [c("lastlight")] },
-  { key: "cartographer", title: "The Cartographer", label: "Original · Short film", year: "2026", kind: "original",
+  { key: "lastlight", title: "The Last Light", label: "Original · Short film", year: "2026", kind: "original", film: r2("lastlight"), clips: [c("lastlight")] },
+  { key: "cartographer", title: "The Cartographer", label: "Original · Short film", year: "2026", kind: "original", film: r2("cartographer"),
     clips: [c("cartographer"), c("cartographer-face", "s")] },
-  { key: "catoctin", title: "Catoctin Row", label: "Spec · Architectural launch film", year: "2026", kind: "spec",
+  { key: "catoctin", title: "Catoctin Row", label: "Spec · Architectural launch film", year: "2026", kind: "spec", film: r2("catoctin"),
     clips: [c("catoctin-golden"), c("catoctin-aerial", "v"), c("catoctin-ignite")] },
-  { key: "dulles", title: "Dulles Dirty", label: "Spec · Beverage spot", year: "2026", kind: "spec",
+  { key: "dulles", title: "Dulles Dirty", label: "Spec · Beverage spot", year: "2026", kind: "spec", film: r2("dulles"),
     clips: [c("dulles-ice"), c("dulles-jet"), c("dulles-splash", "s")] },
-  { key: "pike", title: "Pike & Patty", label: "Spec · Food spot", year: "2026", kind: "spec", clips: [c("pike-sear"), c("pike-tunnel", "v")] },
+  { key: "pike", title: "Pike & Patty", label: "Spec · Food spot", year: "2026", kind: "spec", film: r2("pike"), clips: [c("pike-sear"), c("pike-tunnel", "v")] },
   { key: "smokehouse", title: "Smokehouse No. 9", label: "Spec · The Plate Pass", year: "2026", kind: "spec", youtubeId: "ZNOEx9rzwKc", clips: [c("smokehouse")] },
   { key: "romanos", title: "Romano's Italian Pizzeria", label: "Spec · Dark comedy cut", year: "2026", kind: "spec", youtubeId: "Aqz2q8ZDEbg", clips: [c("romanos")] },
   { key: "diner", title: "Golden Hour Diner", label: "Spec · Time Runs Backwards", year: "2026", kind: "spec", youtubeId: "YbXqKgOaBLo", clips: [c("diner")] },
   { key: "jennisjava", title: "Jenni's Java", label: "Spec · Coffee shop", year: "2026", kind: "spec", youtubeId: "vg3Mp--59WM", clips: [c("jennisjava", "v")] },
   { key: "dominion", title: "Dominion Climate Pros", label: "Spec · Home services", year: "2026", kind: "spec", youtubeId: "sF1rdW80HNU", clips: [c("dominion")] },
-  { key: "meltdown", title: "Cold Front Heating & Air", label: "Spec · Meltdown", year: "2026", kind: "spec", clips: [c("meltdown", "s")] },
+  { key: "meltdown", title: "Cold Front Heating & Air", label: "Spec · Meltdown", year: "2026", kind: "spec", film: r2("meltdown"), clips: [c("meltdown", "s")] },
   { key: "yard", title: "Greenline Lawn & Landscape", label: "Spec · Yard Reset", year: "2026", kind: "spec", youtubeId: "x2ju5Aga9vU", clips: [c("yard")] },
-  { key: "fallinvasion", title: "Ridgeline Pest Defense", label: "Spec · Fall Invasion", year: "2026", kind: "spec",
+  { key: "fallinvasion", title: "Ridgeline Pest Defense", label: "Spec · Fall Invasion", year: "2026", kind: "spec", film: r2("fallinvasion"),
     clips: [c("fallinvasion"), c("fallinvasion-family", "s")] },
   { key: "wagwash", title: "WagWash Mobile Grooming", label: "Spec · Pet care", year: "2026", kind: "spec", youtubeId: "EQzAgqh-0F4", clips: [c("wagwash")] },
   { key: "listing", title: "ListingInMotion", label: "Spec · Just listed", year: "2026", kind: "spec", youtubeId: "SR7JD3dIY-k", clips: [c("listing")] },
-  { key: "stain", title: "Pressed & Proper Cleaners", label: "Spec · The Stain", year: "2026", kind: "spec", clips: [c("stain")] },
-  { key: "pickme", title: "Hickory Hollow Christmas Trees", label: "Spec · Pick Me", year: "2026", kind: "spec", clips: [c("pickme", "v")] },
-  { key: "sunset", title: "Gap Run", label: "Spec · Sunset in a Glass", year: "2026", kind: "spec", clips: [c("sunset", "v")] },
-  { key: "freeze", title: "Tessa Hale Photography", label: "Spec · The Freeze", year: "2026", kind: "spec", clips: [c("freeze")] },
-  { key: "construction", title: "The Build-Out", label: "Spec · Interior construction", year: "2026", kind: "spec", clips: [c("construction")] },
+  { key: "stain", title: "Pressed & Proper Cleaners", label: "Spec · The Stain", year: "2026", kind: "spec", film: r2("stain"), clips: [c("stain")] },
+  { key: "pickme", title: "Hickory Hollow Christmas Trees", label: "Spec · Pick Me", year: "2026", kind: "spec", film: r2("pickme"), filmShape: "v", clips: [c("pickme", "v")] },
+  { key: "sunset", title: "Gap Run", label: "Spec · Sunset in a Glass", year: "2026", kind: "spec", film: r2("sunset"), filmShape: "v", clips: [c("sunset", "v")] },
+  { key: "freeze", title: "Tessa Hale Photography", label: "Spec · The Freeze", year: "2026", kind: "spec", film: r2("freeze"), clips: [c("freeze")] },
+  { key: "construction", title: "The Build-Out", label: "Spec · Interior construction", year: "2026", kind: "spec", film: r2("construction"), clips: [c("construction")] },
   { key: "law-office", title: "Law Office Pitch", label: "Spec · Brand video pitch", blurb: "A sample brand video made to pitch a bankruptcy law firm, matched to their visual identity. The presenter is an AI avatar, not a real person.",
     year: "2026", kind: "spec", youtubeId: "3ry1j3oJhvc",
     clips: [], still: "/media/work/law-office.jpg" },
   { key: "iridescence", title: "Iridescence", label: "Music video", blurb: "An AI music video for a dub techno track. Hypnotic, slow and built around the music.",
     year: "2025", kind: "music", youtubeId: "MLvROCITfpY",
     clips: [], still: "/media/work/iridescence.jpg" },
-  { key: "rbg", title: "Rubber Bass Groove", label: "Music video", year: "2026", kind: "music", clips: [c("rbg")] },
-  { key: "deltapines", title: "The Delta Pines", label: "Music video · Late Fee", year: "2026", kind: "music", clips: [c("deltapines", "v")] },
-  { key: "montage", title: "Arperture Montage", label: "Studio · Brand film", year: "2026", kind: "studio", clips: [c("montage-brew")] },
+  { key: "rbg", title: "Rubber Bass Groove", label: "Music video", year: "2026", kind: "music", film: r2("rbg"), filmShape: "v", clips: [c("rbg")] },
+  { key: "deltapines", title: "The Delta Pines", label: "Music video · Late Fee", year: "2026", kind: "music", film: r2("deltapines"), filmShape: "v", clips: [c("deltapines", "v")] },
+  { key: "montage", title: "Arperture Montage", label: "Studio · Brand film", year: "2026", kind: "studio", film: r2("montage"), clips: [c("montage-brew")] },
 ];
 
 export const PROJECT_BY_KEY: Record<string, Project> = Object.fromEntries(PROJECTS.map((p) => [p.key, p]));
@@ -387,7 +396,7 @@ export const SPEC_ADS: SpecAd[] = [
 
 export const ytThumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 export const ytEmbed = (id: string, autoplay = false) =>
-  `https://www.youtube-nocookie.com/embed/${id}?${autoplay ? "autoplay=1&mute=1&" : ""}rel=0&modestbranding=1`;
+  `https://www.youtube-nocookie.com/embed/${id}?${autoplay ? "autoplay=1&" : ""}rel=0&modestbranding=1`;
 
 // ---------- CASE STUDIES ----------
 export type CaseStudy = {

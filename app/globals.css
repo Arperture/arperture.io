@@ -202,6 +202,7 @@ p, li { text-wrap: pretty; }
 .lbm-v { height: min(68vh, 640px); aspect-ratio: 9 / 16; }
 .lbm-s { height: min(68vh, 640px); aspect-ratio: 4 / 5; }
 .lb-media iframe, .lb-media video, .lb-media img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; display: block; }
+.lb-media video.lb-film { object-fit: contain; }
 .lb-meta { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; width: min(1000px, 88vw); }
 .lb-text { display: flex; flex-direction: column; gap: 4px; max-width: 60ch; }
 .lb-title { margin: 0; font-family: var(--font-display); font-stretch: 62%; font-weight: 800; font-size: clamp(1.8rem, 3.4vw, 2.5rem); line-height: 1; text-transform: uppercase; color: var(--paper); }

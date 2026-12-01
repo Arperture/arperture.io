@@ -8,8 +8,8 @@ export const clipSrc = (id: string) => `/media/wall/${id}.mp4`;
 export const clipPoster = (id: string) => `/media/wall/${id}.jpg`;
 export const projectPoster = (p: Project) => (p.clips[0] ? clipPoster(p.clips[0].id) : p.still || "");
 
-// Plays the full film (YouTube, privacy-enhanced) when one exists; otherwise
-// the loop itself, larger and with controls.
+// Plays the full film with sound (YouTube, privacy-enhanced, or a self-hosted
+// file on R2) when one exists; otherwise the loop itself, larger and with controls.
 export default function Lightbox({
   project, clip, onClose,
 }: { project: Project; clip?: Clip; onClose: () => void }) {
@@ -32,7 +32,7 @@ export default function Lightbox({
   const c = clip || project.clips[0];
   const film = project.youtubeId;
   const local = !film ? project.film : undefined;
-  const shape = film || local ? "h" : c?.shape || "h";
+  const shape = film ? "h" : local ? project.filmShape || "h" : c?.shape || "h";
 
   return (
     <div className="lb" role="dialog" aria-modal="true" aria-label={project.title}>
@@ -48,7 +48,7 @@ export default function Lightbox({
               allowFullScreen
             />
           ) : local ? (
-            <video src={local} poster={c ? clipPoster(c.id) : undefined} autoPlay controls playsInline />
+            <video className="lb-film" src={local} poster={c ? clipPoster(c.id) : undefined} autoPlay controls playsInline preload="metadata" />
           ) : c ? (
             <video src={clipSrc(c.id)} poster={clipPoster(c.id)} autoPlay muted loop playsInline controls />
           ) : (
