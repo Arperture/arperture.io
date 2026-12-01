@@ -34,7 +34,7 @@ Server by default; these are `"use client"` because they're interactive:
 - `Nav.tsx` — sticky nav (Work, Services, Motion, Brands, About, Blog, Contact + Book a call), mobile drawer (`usePathname` for active state)
 - `HomeHero.tsx` — the former homepage hero, a video wall of five tilted, drifting columns of silent loops from `WALL_COLUMNS` (`public/media/wall/<id>.mp4` + `.jpg`). **Not mounted since Nov 2026**, when the homepage started leading with Feed in Motion; kept in case the wall is wanted on a films page.
 - `WorkGrid.tsx` — portfolio grid from `PROJECTS` (filter chips, hover-to-play, `masonry` or `uniform` layout)
-- `Lightbox.tsx` — shared player: YouTube (`youtube-nocookie`) when `youtubeId` is set, else a self-hosted `film` (`public/media/films/`), else the loop
+- `Lightbox.tsx` — shared player: YouTube (`youtube-nocookie`, plays with sound) when `youtubeId` is set, else a self-hosted `film` (with sound; framed by `filmShape`), else the loop. Full films too big for the repo live in the Cloudflare R2 bucket `arperture-films` (`FILMS_BASE` in data.ts; web encodes kept in Drew's `Portfolio/_website-full`): encode 1080p H.264/AAC with `+faststart`, upload as `<key>.mp4`, then set `film: r2("<key>")`.
 - Every `PROJECTS` entry needs an honest `label` ("Client work · …" only for cleared clients, "Spec · …" for spec work) and a `year`. No real-brand IP in spec work.
 - `ContactForm.tsx` — posts to Formspree (`FORMSPREE_ENDPOINT` in data.ts), then `location.replace`s to `/thank-you/` — the noindex page Google Ads conversion tracking keys on. Keep it a full page load, not `router.push`.
 - `CalendlyButton.tsx` / `lib/calendly.ts` — opens the Calendly popup widget (script loaded in `app/layout.tsx`)
