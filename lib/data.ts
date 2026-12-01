@@ -184,7 +184,7 @@ export const PROJECTS: Project[] = [
   { key: "iridescence", title: "Iridescence", label: "Music video", blurb: "An AI music video for a dub techno track. Hypnotic, slow and built around the music.",
     year: "2025", kind: "music", youtubeId: "MLvROCITfpY",
     clips: [], still: "/media/work/iridescence.jpg" },
-  { key: "rbg", title: "Rubber Bass Groove", label: "Music video", year: "2026", kind: "music", film: r2("rbg"), filmShape: "v", clips: [c("rbg")] },
+  { key: "rbg", title: "Rubber Bass Groove", label: "Music video", year: "2026", kind: "music", film: r2("rbg-chorus"), clips: [c("rbg")] },
   { key: "deltapines", title: "The Delta Pines", label: "Music video · Late Fee", year: "2026", kind: "music", film: r2("deltapines"), filmShape: "v", clips: [c("deltapines", "v")] },
   { key: "montage", title: "Arperture Montage", label: "Studio · Brand film", year: "2026", kind: "studio", film: r2("montage"), clips: [c("montage-brew")] },
 ];
